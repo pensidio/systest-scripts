@@ -1,0 +1,53 @@
+---
+- name: Gather specific host information
+  hosts: all
+  gather_facts: yes
+
+  tasks:
+    - name: Display host model
+      debug:
+        var: ansible_product_name
+
+    - name: Display CPU information
+      debug:
+        msg: "CPU type is {{ ansible_processor[1] }} with total {{ ansible_processor_vcpus }} CPUs"
+
+    - name: Display Memory information
+      debug:
+        msg: "Total RAM is {{ (ansible_memtotal_mb / 1024) | round(2) }} GB"
+
+    - name: Find root partition
+      set_fact:
+        root_partition: "{{ item }}"
+      loop: "{{ ansible_mounts }}"
+      when: item.mount == "/"
+      loop_control:
+        label: "{{ item.mount }}"
+
+    - name: Display storage information
+      debug:
+        msg: "Root partition is mounted on {{ root_partition.mount }} with size {{ (root_partition.size_total / 1024 / 1024 / 1024) | round(2) }} GB"
+
+    - name: Gather system load facts
+      command: uptime
+      register: system_load
+
+    - name: Display system load
+      debug:
+        msg: "System load: {{ system_load.stdout }}"
+
+    - name: Calculate used memory
+      set_fact:
+        used_memory_mb: "{{ ansible_memtotal_mb - ansible_memfree_mb }}"
+
+    - name: Display Memory Usage
+      debug:
+        msg: "Total RAM is {{ (ansible_memtotal_mb / 1024) | round(2) }} GB, Used RAM is {{ (used_memory_mb | int / 1024) | round(2) }} GB, Free RAM is {{ (ansible_memfree_mb / 1024) | round(2) }} GB"
+
+    - name: Calculate used storage
+      set_fact:
+        used_storage_gb: "{{ ((root_partition.size_total - root_partition.size_available) / 1024 / 1024 / 1024) | round(2) }}"
+
+    - name: Display storage usage
+      debug:
+        msg: "Root partition is mounted on {{ root_partition.mount }} with total size {{ (root_partition.size_total / 1024 / 1024 / 1024) | round(2) }} GB, Used size is {{ used_storage_gb }} GB, and available size {{ (root_partition.size_available / 1024 / 1024 / 1024) | round(2) }} GB"
