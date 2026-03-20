@@ -7,14 +7,14 @@ from requests_toolbelt.multipart.encoder import MultipartEncoder, MultipartEncod
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # --- Config ---
-ver = "1.64.6-E-29"
-#venice_ip = "10.30.15.167"
-venice_ip = "10.30.28.43"
+#ver = "1.64.6-E-29"
+venice_ip = "10.30.15.167"
+#venice_ip = "10.30.28.43"
 username = "admin"
 password = "Systest-1$"
 bundle_name = f"psm_upgrade_bundle_{ver}.tar"
-#vfile = f'/vol/builds/hourly/{ver}/sw/output/bundle/{bundle_name}'
-vfile = "/local/vinodcy/bundle.tar"
+vfile = f'/vol/builds/hourly/{ver}/sw/output/bundle/{bundle_name}'
+#vfile = "/local/vinodcy/bundle.tar"
 
 def upload_callback(monitor):
     progress = (monitor.bytes_read / monitor.len) * 100
